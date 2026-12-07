@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. 초기화 및 이벤트 리스너 등록
     initNavigation();
     loadAllData();
-    initVisitorCounter();
 });
 
 /**
@@ -114,7 +113,7 @@ async function loadMembers() {
     const alumniContainer = document.getElementById('alumni-container');
 
     try {
-        const response = await fetch('data/members.json?v=' + Date.now());
+        const response = await fetch('data/members_masked.json?v=' + Date.now());
         const members = await response.json();
 
         let profHtml = '';
@@ -491,57 +490,3 @@ function renderTeachingItems(courses, container) {
     `;
 }
 
-/**
- * 오늘 및 누적 방문자 수 카운터 초기화 및 애니메이션
- */
-function initVisitorCounter() {
-    const todayElem = document.getElementById('today-count');
-    if (!todayElem) return;
-
-    // 오늘 날짜 구하기 (YYYY-MM-DD)
-    const now = new Date();
-    const todayKey = `wdsl_visit_date_${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-    const lastVisitDate = localStorage.getItem('wdsl_last_date');
-
-    let todayVisits = parseInt(localStorage.getItem(todayKey) || '14', 10);
-
-    // 날짜가 변경되었으면 오늘 방문자 수 리셋
-    if (lastVisitDate !== todayKey) {
-        localStorage.setItem('wdsl_last_date', todayKey);
-        todayVisits = 1;
-        localStorage.setItem(todayKey, todayVisits);
-    } else {
-        // 세션에 방문 기록이 없으면 (새 방문 세션) 카운트 1 증가
-        if (!sessionStorage.getItem('wdsl_visited_session')) {
-            todayVisits += 1;
-            localStorage.setItem(todayKey, todayVisits);
-            sessionStorage.setItem('wdsl_visited_session', 'true');
-        }
-    }
-
-    // 숫자 카운트업 애니메이션 적용
-    animateCount(todayElem, todayVisits);
-}
-
-function animateCount(elem, target) {
-    let start = 0;
-    const duration = 1200;
-    const startTime = performance.now();
-
-    function update(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeProgress = 1 - Math.pow(1 - progress, 3);
-        const currentCount = Math.floor(easeProgress * target);
-        
-        elem.textContent = currentCount.toLocaleString();
-
-        if (progress < 1) {
-            requestAnimationFrame(update);
-        } else {
-            elem.textContent = target.toLocaleString();
-        }
-    }
-
-    requestAnimationFrame(update);
-}
