@@ -113,7 +113,7 @@ async function loadMembers() {
     const alumniContainer = document.getElementById('alumni-container');
 
     try {
-        const response = await fetch('data/members.json?v=' + Date.now());
+        const response = await fetch('data/members_masked.json?v=' + Date.now());
         const members = await response.json();
 
         let profHtml = '';
